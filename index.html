@@ -157,8 +157,53 @@ h1 small{display:block; font-size:.86rem; font-weight:600; color:var(--muted); l
   border-radius:15px; padding:.72rem .85rem .7rem; transition:box-shadow .16s ease, transform .16s ease, background .2s;
 }
 .card:hover{box-shadow:0 8px 22px rgba(120,88,44,.10); transform:translateY(-1px);}
-.head{display:flex; gap:.6rem; align-items:flex-start; justify-content:space-between;}
-.tl{min-width:0; flex:1 1 auto;}
+.head{display:flex; gap:.6rem; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;}
+.tl{min-width:0; flex:1 1 12rem;}
+.actions{display:flex; gap:.32rem; align-items:center; flex-wrap:wrap; flex:0 0 auto;}
+.act-btn{
+  font-family:inherit; font-size:.78rem; font-weight:700; color:var(--muted); background:#fdf9f0;
+  border:1.3px solid var(--line); border-radius:999px; padding:.26rem .56rem; cursor:pointer; transition:.15s ease;
+  white-space:nowrap;
+}
+.act-btn:hover{border-color:#c9b48e; color:var(--ink); background:#fff5e0;}
+.act-btn.del:hover{border-color:#d89c97; color:#9e3830; background:#fdf0ef;}
+.act-btn:focus-visible{outline:3px solid #f0b95e; outline-offset:2px;}
+.edited-badge{
+  display:inline-block; font-size:.72rem; font-weight:800; color:#8a5a1e; background:#fff2d6;
+  border:1px solid #ebd09b; border-radius:999px; padding:.04rem .42rem; margin-left:.32rem; vertical-align:middle;
+}
+.foot-btns{display:flex; gap:.42rem; flex-wrap:wrap; align-items:center;}
+
+/* ── modal ─────────────────────────── */
+.modal-bg{
+  position:fixed; inset:0; z-index:90; background:rgba(47,37,25,.48); backdrop-filter:blur(3px);
+  display:none; align-items:center; justify-content:center; padding:1rem;
+}
+.modal-bg.open{display:flex;}
+.modal{
+  width:100%; max-width:34rem; max-height:90vh; overflow-y:auto;
+  background:var(--card); border:1.5px solid var(--line); border-radius:20px;
+  box-shadow:0 20px 50px rgba(47,37,25,.28); padding:1.15rem 1.2rem 1.1rem;
+}
+.modal h2{margin:0 0 .8rem; font-size:1.18rem; line-height:1.35; color:var(--ink);}
+.field{margin-bottom:.78rem;}
+.field label{display:block; font-size:.86rem; font-weight:800; color:var(--ink2); margin-bottom:.26rem;}
+.field input, .field select, .field textarea{
+  width:100%; font-family:inherit; font-size:.96rem; color:var(--ink); background:#fffdf7;
+  border:1.5px solid var(--line); border-radius:11px; padding:.5rem .7rem; line-height:1.55;
+}
+.field textarea{min-height:5.8rem; resize:vertical;}
+.field input:focus, .field select:focus, .field textarea:focus{
+  outline:none; border-color:#e0a94a; box-shadow:0 0 0 3px rgba(224,169,74,.18);
+}
+.field-row{display:grid; grid-template-columns:1fr 1fr; gap:.6rem;}
+@media (max-width:520px){ .field-row{grid-template-columns:1fr;} }
+.modal-foot{display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; margin-top:.95rem; padding-top:.75rem; border-top:1.5px solid var(--line2);}
+.modal-foot-right{display:flex; gap:.45rem; flex-wrap:wrap; margin-left:auto;}
+.btn-primary{background:#2f2519; border-color:#2f2519; color:#fff8ec;}
+.btn-primary:hover{background:#473826; border-color:#473826;}
+.btn-danger{color:#9e3830; border-color:#e8c5c2; background:#fdf4f3;}
+.btn-danger:hover{border-color:#d48c86; background:#fbe6e4;}
 .status{
   display:inline-block; font-size:.76rem; font-weight:800; border-radius:999px; padding:.1rem .52rem;
   border:1.3px solid; margin-bottom:.28rem; letter-spacing:0;
@@ -375,8 +420,12 @@ h1 small{display:block; font-size:.86rem; font-weight:600; color:var(--muted); l
       <div class="list" id="list" aria-live="polite"></div>
       <noscript><p style="padding:.4rem 1rem 1rem;color:#9a6410;font-weight:700">목록을 보려면 브라우저의 자바스크립트를 켜 주세요. 그림과 파일 자체는 그대로 열립니다.</p></noscript>
       <div class="foot">
-        <span class="note">확인 표시는 이 브라우저에만 저장됩니다. 인터넷 없이도 열립니다.</span>
-        <button class="btn" id="resetBtn" type="button">↺ 확인 표시 초기화</button>
+        <span class="note">확인·수정·삭제 내역은 이 브라우저에만 저장됩니다. 인터넷 없이도 열립니다.</span>
+        <div class="foot-btns">
+          <button class="btn" id="addBtn" type="button">＋ 항목 추가</button>
+          <button class="btn" id="restoreBtn" type="button" style="display:none">↺ 수정·삭제 되돌리기</button>
+          <button class="btn" id="resetBtn" type="button">↺ 확인 표시 초기화</button>
+        </div>
       </div>
     </section>
   </main>
@@ -385,6 +434,55 @@ h1 small{display:block; font-size:.86rem; font-weight:600; color:var(--muted); l
     이 파일 하나에 모든 것이 담겨 있어 <b>인터넷 연결 없이</b> 열립니다.<br>
     전화번호·집 주소·계좌·카드 번호·비밀번호 같은 민감한 정보는 넣지 않았습니다.
   </p>
+</div>
+
+<div class="modal-bg" id="editModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h2 id="modalTitle">항목 수정</h2>
+    <form id="editForm">
+      <div class="field">
+        <label for="fTitle">제목</label>
+        <input id="fTitle" type="text" required maxlength="120" placeholder="항목 제목을 입력하세요">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="fStatus">상태</label>
+          <select id="fStatus">
+            <option value="routine">⏰ 정기 루틴</option>
+            <option value="active">🔄 진행 중</option>
+            <option value="pending">⏳ 확인·결정 대기</option>
+            <option value="done">✅ 최근 완료</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fCat">구역</label>
+          <select id="fCat">
+            <option value="DESK">🖥️ 컴퓨터 책상</option>
+            <option value="PHONE">📞 전화기와 노트</option>
+            <option value="TRIP">✈️ 달력과 지도 보드</option>
+            <option value="SERMON">📖 성경과 설교대</option>
+            <option value="TOOLS">🔧 공구함과 허브</option>
+            <option value="MAIL">📬 우편함과 바구니</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fDesc">설명</label>
+        <textarea id="fDesc" placeholder="세부 내용을 입력하세요"></textarea>
+      </div>
+      <div class="field">
+        <label for="fChips">태그 (쉼표로 구분)</label>
+        <input id="fChips" type="text" placeholder="예: 매일 05:00, 확인 대기">
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger" id="revertOneBtn" type="button" style="display:none">원본으로 되돌리기</button>
+        <div class="modal-foot-right">
+          <button class="btn" id="cancelModalBtn" type="button">취소</button>
+          <button class="btn btn-primary" type="submit">저장</button>
+        </div>
+      </div>
+    </form>
+  </div>
 </div>
 
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
@@ -852,7 +950,7 @@ h1 small{display:block; font-size:.86rem; font-weight:600; color:var(--muted); l
 ];
 
   var LS = "ezer-care-dashboard-v1";
-  var store = {checked:{}, big:false};
+  var store = {checked:{}, big:false, edits:{}, deleted:{}, custom:[]};
 
   function load(){
     try{
@@ -862,11 +960,49 @@ h1 small{display:block; font-size:.86rem; font-weight:600; color:var(--muted); l
       if(p && typeof p === "object"){
         store.checked = (p.checked && typeof p.checked === "object") ? p.checked : {};
         store.big = !!p.big;
+        store.edits = (p.edits && typeof p.edits === "object") ? p.edits : {};
+        store.deleted = (p.deleted && typeof p.deleted === "object") ? p.deleted : {};
+        store.custom = Array.isArray(p.custom) ? p.custom : [];
       }
-    }catch(e){ store.checked = {}; }
+    }catch(e){ store.checked = {}; store.edits = {}; store.deleted = {}; store.custom = []; }
   }
   function save(){
     try{ localStorage.setItem(LS, JSON.stringify(store)); }catch(e){}
+  }
+
+  function getItems(){
+    var out = [];
+    DATA.forEach(function(d){
+      if(store.deleted[d.id]) return;
+      var ed = store.edits[d.id];
+      if(ed){
+        out.push({
+          id: d.id,
+          cat: CATS[ed.cat] ? ed.cat : d.cat,
+          status: STATUS[ed.status] ? ed.status : d.status,
+          title: ed.title !== undefined ? ed.title : d.title,
+          desc: ed.desc !== undefined ? ed.desc : d.desc,
+          chips: Array.isArray(ed.chips) ? ed.chips : (d.chips || []),
+          _edited: true
+        });
+      } else {
+        out.push(d);
+      }
+    });
+    store.custom.forEach(function(c){
+      if(c && c.id && !store.deleted[c.id]){
+        out.push({
+          id: c.id,
+          cat: CATS[c.cat] ? c.cat : "DESK",
+          status: STATUS[c.status] ? c.status : "active",
+          title: c.title || "",
+          desc: c.desc || "",
+          chips: Array.isArray(c.chips) ? c.chips : [],
+          _custom: true
+        });
+      }
+    });
+    return out;
   }
 
   var el = {
@@ -881,13 +1017,25 @@ h1 small{display:block; font-size:.86rem; font-weight:600; color:var(--muted); l
     prog: document.getElementById("prog"),
     bar: document.getElementById("bar"),
     reset: document.getElementById("resetBtn"),
+    addBtn: document.getElementById("addBtn"),
+    restoreBtn: document.getElementById("restoreBtn"),
     big: document.getElementById("bigToggle"),
     zones: document.getElementById("zones"),
     panel: document.getElementById("panel"),
-    tip: document.getElementById("tip")
+    tip: document.getElementById("tip"),
+    editModal: document.getElementById("editModal"),
+    modalTitle: document.getElementById("modalTitle"),
+    editForm: document.getElementById("editForm"),
+    fTitle: document.getElementById("fTitle"),
+    fStatus: document.getElementById("fStatus"),
+    fCat: document.getElementById("fCat"),
+    fDesc: document.getElementById("fDesc"),
+    fChips: document.getElementById("fChips"),
+    revertOneBtn: document.getElementById("revertOneBtn"),
+    cancelModalBtn: document.getElementById("cancelModalBtn")
   };
 
-  var state = {tab:"all", cat:"all", q:""};
+  var state = {tab:"all", cat:"all", q:"", editingId:null};
 
   function esc(s){
     return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -901,18 +1049,20 @@ h1 small{display:block; font-size:.86rem; font-weight:600; color:var(--muted); l
     return hay.indexOf(q) !== -1;
   }
   function count(prop, val){
-    return DATA.filter(function(d){ return d[prop] === val; }).length;
+    return getItems().filter(function(d){ return d[prop] === val; }).length;
   }
 
   /* ── summary ─────────────────────────── */
   function renderStats(){
-    var checked = DATA.filter(function(d){ return !!store.checked[d.id]; }).length;
+    var itemsAll = getItems();
+    var checked = itemsAll.filter(function(d){ return !!store.checked[d.id]; }).length;
+    var routineCount = itemsAll.filter(function(d){ return d.status === "routine"; }).length;
     var items = [
-      {c:"#3f76ab", n:"4", s:"등록된 자동화 루틴", v:"auto"},
-      {c:"#2f8b74", n:count("status","active"), s:"진행 중인 일", v:"active"},
-      {c:"#d98a2b", n:count("status","pending"), s:"확인·결정 대기", v:"pending"},
-      {c:"#4f9d78", n:count("status","done"), s:"최근 완료", v:"done"},
-      {c:"#8a7960", n:checked + " / " + DATA.length, s:"확인 표시한 항목", v:"checked"}
+      {c:"#3f76ab", n:routineCount, s:"등록된 정기 루틴", v:"auto"},
+      {c:"#2f8b74", n:itemsAll.filter(function(d){ return d.status === "active"; }).length, s:"진행 중인 일", v:"active"},
+      {c:"#d98a2b", n:itemsAll.filter(function(d){ return d.status === "pending"; }).length, s:"확인·결정 대기", v:"pending"},
+      {c:"#4f9d78", n:itemsAll.filter(function(d){ return d.status === "done"; }).length, s:"최근 완료", v:"done"},
+      {c:"#8a7960", n:checked + " / " + itemsAll.length, s:"확인 표시한 항목", v:"checked"}
     ];
     el.stats.innerHTML = items.map(function(it){
       return '<div class="stat" style="--c:' + it.c + '"><b>' + it.n + '</b><span>' + esc(it.s) + '</span></div>';
@@ -928,8 +1078,9 @@ h1 small{display:block; font-size:.86rem; font-weight:600; color:var(--muted); l
     {k:"done", t:"최근 완료", e:"✅"}
   ];
   function renderTabs(){
+    var itemsAll = getItems();
     el.tabs.innerHTML = TABS.map(function(t){
-      var n = (t.k === "all") ? DATA.length : count("status", t.k);
+      var n = (t.k === "all") ? itemsAll.length : itemsAll.filter(function(d){ return d.status === t.k; }).length;
       return '<button class="tab" type="button" role="tab" data-tab="' + t.k + '" aria-selected="' + (state.tab === t.k) + '">' +
              t.e + " " + esc(t.t) + ' <span class="n">' + n + '</span></button>';
     }).join("");
@@ -957,34 +1108,47 @@ h1 small{display:block; font-size:.86rem; font-weight:600; color:var(--muted); l
   function cardHTML(d){
     var c = CATS[d.cat], st = STATUS[d.status], on = !!store.checked[d.id];
     var chips = (d.chips || []).map(function(x){ return '<span class="chip">' + esc(x) + "</span>"; }).join("");
-    return '<article class="card' + (on ? " is-checked" : "") + '" data-id="' + d.id + '" style="--c:' + c.color + '">' +
+    var badge = d._edited ? '<span class="edited-badge">수정됨</span>' : (d._custom ? '<span class="edited-badge">직접 추가</span>' : "");
+    return '<article class="card' + (on ? " is-checked" : "") + '" data-id="' + esc(d.id) + '" style="--c:' + c.color + '">' +
       '<div class="head"><div class="tl">' +
         (state.cat === "all" ? '<span class="catTag">' + c.emoji + " " + esc(c.name) + "</span>" : "") +
-        '<span class="status ' + st.cls + '">' + st.label + "</span>" +
+        '<span class="status ' + st.cls + '">' + st.label + "</span>" + badge +
         "<h3>" + esc(d.title) + "</h3>" +
       "</div>" +
-      '<button class="check" type="button" data-check="' + d.id + '" aria-pressed="' + on + '">' + (on ? "✓ 확인함" : "확인함") + "</button>" +
+      '<div class="actions">' +
+        '<button class="act-btn" type="button" data-edit="' + esc(d.id) + '" aria-label="항목 수정">✏️ 수정</button>' +
+        '<button class="act-btn del" type="button" data-del="' + esc(d.id) + '" aria-label="항목 삭제">🗑️ 삭제</button>' +
+        '<button class="check" type="button" data-check="' + esc(d.id) + '" aria-pressed="' + on + '">' + (on ? "✓ 확인함" : "확인함") + "</button>" +
+      "</div>" +
       "</div>" +
       "<p>" + esc(d.desc) + "</p>" +
       '<div class="chips">' + chips + "</div>" +
     "</article>";
   }
 
+  function updateRestoreBtn(){
+    var n = Object.keys(store.edits).length + Object.keys(store.deleted).length + store.custom.length;
+    el.restoreBtn.style.display = n > 0 ? "" : "none";
+  }
+
   function renderList(){
-    var rows = DATA.filter(matches);
+    var itemsAll = getItems();
+    var rows = itemsAll.filter(matches);
     el.list.innerHTML = rows.length
       ? rows.map(cardHTML).join("")
       : '<div class="empty"><span>🌾</span>조건에 맞는 항목이 없습니다.<br>검색어를 줄이거나 다른 탭을 눌러 보세요.</div>';
 
     el.where.textContent = (state.cat === "all" ? "전체 항목" : CATS[state.cat].emoji + " " + CATS[state.cat].name) +
-      (rows.length !== DATA.length ? " · " + rows.length + "건" : "");
+      (rows.length !== itemsAll.length ? " · " + rows.length + "건" : "");
     updateProgress();
     renderStats();
+    updateRestoreBtn();
   }
 
   function updateProgress(){
-    var total = DATA.length;
-    var n = DATA.filter(function(d){ return !!store.checked[d.id]; }).length;
+    var itemsAll = getItems();
+    var total = itemsAll.length;
+    var n = itemsAll.filter(function(d){ return !!store.checked[d.id]; }).length;
     el.prog.textContent = "확인함 " + n + " / " + total;
     el.bar.style.width = (total ? Math.round(n / total * 100) : 0) + "%";
   }
@@ -1014,7 +1178,7 @@ h1 small{display:block; font-size:.86rem; font-weight:600; color:var(--muted); l
   function tipText(key){
     if(key === "ALL") return {a:"에제르", b:"전체 항목 보기"};
     var c = CATS[key];
-    var n = DATA.filter(function(d){ return d.cat === key; }).length;
+    var n = getItems().filter(function(d){ return d.cat === key; }).length;
     return {a:c.emoji + " " + c.name, b:c.sub + " · " + n + "개 항목"};
   }
   function showTip(key, x, y){
@@ -1058,7 +1222,62 @@ h1 small{display:block; font-size:.86rem; font-weight:600; color:var(--muted); l
     el.search.value = ""; state.q = ""; el.searchbox.classList.remove("hasq"); renderList(); el.search.focus();
   });
 
-  el.list.addEventListener("click", function(e){
+  /* ── modal edit / add ─────────────────────────── */
+  function openModal(id){
+    state.editingId = id;
+    if(id){
+      var item = getItems().filter(function(d){ return d.id === id; })[0];
+      if(!item) return;
+      el.modalTitle.textContent = "항목 수정";
+      el.fTitle.value = item.title || "";
+      el.fStatus.value = item.status || "active";
+      el.fCat.value = item.cat || "DESK";
+      el.fDesc.value = item.desc || "";
+      el.fChips.value = (item.chips || []).join(", ");
+      el.revertOneBtn.style.display = store.edits[id] ? "" : "none";
+    } else {
+      el.modalTitle.textContent = "새 항목 추가";
+      el.fTitle.value = "";
+      el.fStatus.value = (state.tab !== "all") ? state.tab : "active";
+      el.fCat.value = (state.cat !== "all") ? state.cat : "DESK";
+      el.fDesc.value = "";
+      el.fChips.value = "";
+      el.revertOneBtn.style.display = "none";
+    }
+    el.editModal.classList.add("open");
+    setTimeout(function(){ el.fTitle.focus(); }, 20);
+  }
+  function closeModal(){
+    el.editModal.classList.remove("open");
+    state.editingId = null;
+  }
+
+  el.editListClick = function(e){
+    var editBtn = e.target.closest("[data-edit]");
+    if(editBtn){
+      openModal(editBtn.getAttribute("data-edit"));
+      return;
+    }
+    var delBtn = e.target.closest("[data-del]");
+    if(delBtn){
+      var delId = delBtn.getAttribute("data-del");
+      var item = getItems().filter(function(d){ return d.id === delId; })[0];
+      var name = item ? item.title : "이 항목";
+      if(!window.confirm("'" + name + "' 항목을 목록에서 삭제할까요?")){ return; }
+      var customIdx = -1;
+      for(var i = 0; i < store.custom.length; i++){
+        if(store.custom[i].id === delId){ customIdx = i; break; }
+      }
+      if(customIdx !== -1){
+        store.custom.splice(customIdx, 1);
+      } else {
+        store.deleted[delId] = true;
+      }
+      delete store.checked[delId];
+      save();
+      renderTabs(); renderList();
+      return;
+    }
     var b = e.target.closest("[data-check]");
     if(!b) return;
     var id = b.getAttribute("data-check");
@@ -1071,6 +1290,72 @@ h1 small{display:block; font-size:.86rem; font-weight:600; color:var(--muted); l
     if(card) card.classList.toggle("is-checked", on);
     updateProgress();
     renderStats();
+  };
+  el.list.addEventListener("click", el.editListClick);
+
+  el.addBtn.addEventListener("click", function(){ openModal(null); });
+  el.cancelModalBtn.addEventListener("click", closeModal);
+  el.editModal.addEventListener("click", function(e){
+    if(e.target === el.editModal) closeModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && el.editModal.classList.contains("open")) closeModal();
+  });
+
+  el.revertOneBtn.addEventListener("click", function(){
+    if(!state.editingId) return;
+    delete store.edits[state.editingId];
+    save();
+    closeModal();
+    renderTabs(); renderList();
+  });
+
+  el.editForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var title = el.fTitle.value.trim();
+    if(!title){ el.fTitle.focus(); return; }
+    var status = el.fStatus.value;
+    var cat = el.fCat.value;
+    var desc = el.fDesc.value.trim();
+    var chips = el.fChips.value.split(",").map(function(s){ return s.trim(); }).filter(Boolean);
+
+    if(state.editingId){
+      var customItem = null;
+      for(var i = 0; i < store.custom.length; i++){
+        if(store.custom[i].id === state.editingId){ customItem = store.custom[i]; break; }
+      }
+      if(customItem){
+        customItem.title = title;
+        customItem.status = status;
+        customItem.cat = cat;
+        customItem.desc = desc;
+        customItem.chips = chips;
+      } else {
+        store.edits[state.editingId] = {title:title, status:status, cat:cat, desc:desc, chips:chips};
+      }
+    } else {
+      store.custom.push({
+        id: "c_" + Date.now(),
+        title: title,
+        status: status,
+        cat: cat,
+        desc: desc,
+        chips: chips
+      });
+    }
+    save();
+    closeModal();
+    renderTabs(); renderList();
+  });
+
+  el.restoreBtn.addEventListener("click", function(){
+    if(window.confirm("직접 수정·삭제·추가한 내역을 모두 원래대로 되돌릴까요?")){
+      store.edits = {};
+      store.deleted = {};
+      store.custom = [];
+      save();
+      renderTabs(); renderList();
+    }
   });
 
   el.reset.addEventListener("click", function(){
