@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f3ebdd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110d" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="나의 서고 설치 가이드">
+<title>나의 서고 — 초보자 설치 가이드</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#f3ebdd; --bg-2:#ece1cf; --panel:#fffaf1; --well:#efe4d2;
+    --ink:#241b12; --ink-2:#584936; --ink-3:#7c6b55; --line:#d8c7ac;
+    --accent:#9c2f22; --accent-ink:#fff6ec; --accent-shadow:rgba(156,47,34,.28);
+    --seal:#9c2f22; --seal-ink:#ffefe2; --gold:#a97c3c;
+    --ok:#2f6b45; --ok-bg:#e2efe3; --warn:#8a4b16; --warn-bg:#f7e6cf;
+    --shadow:0 8px 22px -14px rgba(60,38,16,.45);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#15110d; --bg-2:#1b1611; --panel:#241d16; --well:#1f1913;
+      --ink:#f4e9d7; --ink-2:#cdbca5; --ink-3:#a5947c; --line:#3d3329;
+      --accent:#c8553d; --accent-ink:#fff4ec; --accent-shadow:rgba(200,85,61,.3);
+      --seal:#b34a35; --seal-ink:#fff2e8; --gold:#d3a05a;
+      --ok:#8fd6a6; --ok-bg:#1d3326; --warn:#f0bd80; --warn-bg:#33260f;
+      --shadow:0 8px 20px -12px rgba(0,0,0,.8);
+    }
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    font-size:17px;line-height:1.75;overflow-x:hidden;-webkit-tap-highlight-color:transparent;word-break:keep-all;
+    padding-bottom:calc(56px + env(safe-area-inset-bottom));
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(130% 55% at 50% -8%, rgba(255,214,150,.42), transparent 62%);}
+  @media (prefers-color-scheme: dark){ body::before{background:radial-gradient(130% 55% at 50% -8%, rgba(255,176,96,.16), transparent 62%);} }
+  button,input,textarea{font-family:inherit;}
+  button{cursor:pointer;}
+  a{color:var(--accent);}
+  .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 16px;}
+
+  /* 헤더 */
+  .hero{padding:26px 0 6px;text-align:center;}
+  .seal{width:54px;height:54px;margin:0 auto 10px;border-radius:13px;background:var(--seal);color:var(--seal-ink);
+    display:grid;place-items:center;font-size:28px;font-weight:800;
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),0 4px 10px rgba(0,0,0,.22);}
+  .hero h1{margin:0;font-size:clamp(22px,6.4vw,27px);font-weight:800;letter-spacing:-.03em;line-height:1.3;word-break:keep-all;}
+  .hero p{margin:10px 0 0;font-size:16px;color:var(--ink-2);}
+  .hero .meta{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px;font-size:13.5px;color:var(--ink-2);}
+  .pill{display:inline-block;padding:3px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;font-size:13px;}
+
+  /* 빠른 이동 */
+  .toc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0 4px;}
+  .toc a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:13px;
+    border:1.5px solid var(--line);background:var(--panel);color:var(--ink-2);text-decoration:none;
+    font-size:12.5px;font-weight:700;line-height:1.3;text-align:center;box-shadow:var(--shadow);}
+  .toc a .n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:800;}
+  .toc a:active{background:var(--well);}
+  @media (max-width:520px){ .toc{grid-template-columns:repeat(5,1fr);gap:5px;} .toc a{font-size:11px;padding:8px 2px;} .toc a .n{width:22px;height:22px;font-size:12px;} }
+
+  /* 카드 */
+  .card{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    padding:20px 18px;margin:16px 0 0;}
+  .card h2{margin:0 0 6px;font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.35;display:flex;align-items:center;gap:10px;}
+  .stepnum{flex:0 0 auto;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;
+    background:var(--accent);color:var(--accent-ink);font-size:19px;font-weight:800;box-shadow:0 4px 10px var(--accent-shadow);}
+  .card .lead{margin:2px 0 12px;color:var(--ink-2);font-size:16px;}
+
+  /* 준비물 */
+  .prep{margin-top:16px;}
+  .prep h2{font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:8px;}
+  .prep ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;}
+  .prep li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--well);border:1.5px solid var(--line);font-size:15.5px;}
+  .prep li .ic{flex:0 0 auto;font-size:20px;line-height:1.5;}
+  .prep li b{display:block;font-size:15.5px;}
+  .prep li small{display:block;color:var(--ink-3);font-size:13.5px;line-height:1.55;}
+
+  /* 단계별 번호 */
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--well);border:1px solid var(--line);border-radius:5px;padding:1px 4px;overflow-wrap:break-word;word-break:keep-all;}
+  code.brk{word-break:break-all;overflow-wrap:anywhere;}
+  .substeps{margin:0;padding:0;list-style:none;counter-reset:sub;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+  .substeps > li{position:relative;min-width:0;padding-left:38px;counter-increment:sub;font-size:16px;line-height:1.7;overflow-wrap:anywhere;}
+  .substeps > li::before{content:counter(sub);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;
+    background:var(--well);border:1.5px solid var(--line);color:var(--ink);font-size:13.5px;font-weight:800;
+    display:grid;place-items:center;line-height:1;}
+  .substeps > li b.menu{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--well);border:1.5px solid var(--line);font-weight:800;white-space:nowrap;}
+  .substeps small{display:block;color:var(--ink-3);font-size:14px;line-height:1.6;margin-top:2px;}
+  .substeps .dangerx{color:#a3271c;font-weight:800;}
+  @media (prefers-color-scheme: dark){ .substeps .dangerx{color:#ff9c88;} }
+
+  /* 큰 버튼 */
+  .bigbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 20px;
+    border-radius:14px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);
+    font-size:17px;font-weight:800;text-decoration:none;box-shadow:0 6px 16px var(--accent-shadow);
+    width:100%;max-width:420px;text-align:center;}
+  .bigbtn:active{transform:translateY(1px);}
+  .bigbtn.ghost{background:var(--panel);color:var(--accent);box-shadow:none;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 16px;
+    border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:15.5px;font-weight:800;text-decoration:none;white-space:nowrap;}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 5px 14px var(--accent-shadow);}
+  .btn.soft{background:var(--well);}
+  .btn:active{transform:translateY(1px);}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;}
+  .center{text-align:center;}
+
+  /* 안내 상자 */
+  .tip{display:flex;gap:10px;margin-top:14px;padding:12px 14px;border-radius:13px;background:var(--ok-bg);color:var(--ink);font-size:15px;line-height:1.65;border:1.5px solid transparent;}
+  .warn{display:flex;gap:10px;margin-top:14px;padding:12px 14px;border-radius:13px;background:var(--warn-bg);color:var(--ink);font-size:15px;line-height:1.65;}
+  .tip .ic,.warn .ic{flex:0 0 auto;font-size:19px;line-height:1.5;}
+  .hint{font-size:14px;color:var(--ink-3);line-height:1.6;margin:8px 0 0;}
+  .warn-title{font-weight:800;display:block;}
+
+  /* 입력 */
+  label.lbl{display:block;font-size:15px;font-weight:800;margin:0 0 6px;}
+  .inp{width:100%;min-height:52px;border-radius:13px;border:1.5px solid var(--line);background:var(--well);
+    color:var(--ink);font-size:16px;padding:10px 13px;line-height:1.4;}
+  .inp::placeholder{color:var(--ink-3);opacity:.85;}
+  .inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-shadow);background:var(--panel);}
+  .status{min-height:1.4em;margin:8px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink-2);}
+  .status.ok{color:var(--ok);font-weight:800;}
+  .status.err{color:#a3271c;font-weight:800;}
+  @media (prefers-color-scheme: dark){ .status.err{color:#ff9c88;} }
+
+  /* 링크 결과 */
+  .links{margin-top:14px;display:grid;gap:12px;}
+  .links[hidden]{display:none;}
+  .linkcard{border:1.5px solid var(--accent);border-radius:15px;background:var(--well);padding:14px;margin:0;}
+  .linkcard .lt{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;margin:0 0 6px;}
+  .linkcard .lurl{font-size:13px;color:var(--ink-2);word-break:break-all;overflow-wrap:anywhere;background:var(--panel);
+    border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;line-height:1.5;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .linkcard .lb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .linkcard .lb .btn{flex:1 1 130px;}
+  .copiedflash{animation:flash .6s ease;}
+  @keyframes flash{from{background:var(--ok-bg);}to{background:transparent;}}
+
+  /* 코드 */
+  .codebox{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--well);padding:14px;}
+  .codebox .copybtn{width:100%;min-height:56px;border-radius:14px;border:1.5px solid var(--accent);background:var(--accent);
+    color:var(--accent-ink);font-size:17px;font-weight:800;box-shadow:0 6px 16px var(--accent-shadow);display:flex;align-items:center;justify-content:center;gap:8px;}
+  .codebox .copybtn.done{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .codestatus{min-height:1.5em;text-align:center;margin:8px 0 0;font-size:15px;font-weight:800;color:var(--ok);}
+  details.manual{margin-top:10px;border-top:1.5px dashed var(--line);padding-top:10px;}
+  details.manual summary{cursor:pointer;font-size:14.5px;font-weight:800;color:var(--ink-2);}
+  .codearea{width:100%;height:190px;margin-top:10px;border-radius:11px;border:1.5px solid var(--line);background:var(--panel);
+    color:var(--ink-2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.5;
+    padding:10px;white-space:pre;overflow:auto;resize:vertical;}
+  .codearea:focus{outline:none;border-color:var(--accent);}
+
+  /* 자주 막히는 곳 */
+  details.faq{border:1.5px solid var(--line);border-radius:13px;background:var(--well);margin-top:10px;}
+  details.faq summary{padding:13px 15px;font-size:16px;font-weight:800;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;}
+  details.faq summary::-webkit-details-marker{display:none;}
+  details.faq summary::before{content:"▸";color:var(--accent);font-weight:800;}
+  details.faq[open] summary::before{content:"▾";}
+  details.faq .faqbody{padding:0 15px 14px;font-size:15.5px;line-height:1.7;color:var(--ink-2);}
+  details.faq .faqbody p{margin:0 0 8px;}
+  details.faq .faqbody p:last-child{margin-bottom:0;}
+
+  /* 사용 팁 */
+  .tipflow{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px;}
+  .tipflow li{display:flex;gap:10px;align-items:flex-start;background:var(--well);border:1.5px solid var(--line);border-radius:13px;padding:11px 13px;font-size:15.5px;line-height:1.65;}
+  .tipflow .num{flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:800;}
+
+  footer{margin:26px 0 0;padding:16px 0 0;border-top:1.5px solid var(--line);text-align:center;color:var(--ink-3);font-size:13.5px;line-height:1.7;}
+  .footlinks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0 6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="seal" aria-hidden="true">書</div>
+    <h1>「나의 서고」 초보자 설치 가이드</h1>
+    <p>위에서부터 순서대로 따라 하면<br>내 구글 시트에 연결된 나만의 서고가 완성됩니다.</p>
+    <div class="meta">
+      <span class="pill">⏱ 약 10분</span>
+      <span class="pill">📱 휴대폰 · 💻 PC 모두 가능</span>
+      <span class="pill">🔑 구글 계정만 있으면 됩니다</span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="단계 바로가기">
+    <a href="#step1"><span class="n">1</span>시트 만들기</a>
+    <a href="#step2"><span class="n">2</span>코드 넣기</a>
+    <a href="#step3"><span class="n">3</span>웹 앱 배포</a>
+    <a href="#step4"><span class="n">4</span>내 링크 만들기</a>
+    <a href="#step5"><span class="n">5</span>홈 화면 추가</a>
+  </nav>
+
+  <!-- 준비물 -->
+  <section class="card prep" aria-labelledby="prepTitle">
+    <h2 id="prepTitle">🧰 준비물</h2>
+    <ul>
+      <li><span class="ic" aria-hidden="true">📧</span><span><b>구글 계정 (Gmail)</b><small>무료입니다. 이미 쓰는 Gmail 계정이면 그대로 쓰면 됩니다.</small></span></li>
+      <li><span class="ic" aria-hidden="true">📱</span><span><b>안드로이드 휴대폰의 크롬(Chrome)</b><small>아이폰이라면 사파리(Safari) 또는 크롬을 쓰시면 됩니다. 책 바코드를 찍고 서고를 볼 때 씁니다.</small></span></li>
+      <li><span class="ic" aria-hidden="true">💻</span><span><b>PC (권장)</b><small>1~4단계는 PC 크롬이나 엣지로 하면 훨씬 편합니다. 휴대폰만으로도 똑같이 할 수 있습니다.</small></span></li>
+    </ul>
+    <p class="hint">이 가이드는 글씨를 크게·줄간격을 넉넉하게 보여 드립니다. 급하지 않으니 한 단계씩 천천히 따라오세요.</p>
+  </section>
+
+  <!-- 1단계 -->
+  <section class="card" id="step1" aria-labelledby="step1Title">
+    <h2 id="step1Title"><span class="stepnum">1</span>내 구글 시트 만들기</h2>
+    <p class="lead">책 목록을 저장할 내 구글 시트(스프레드시트)를 하나 만듭니다.</p>
+
+    <div class="center" style="margin:6px 0 12px;">
+      <a class="bigbtn" href="https://sheets.new" target="_blank" rel="noopener">📄 새 구글 시트 바로 만들기</a>
+      <p class="hint">버튼을 누르면 새 탭에서 빈 구글 시트가 열립니다.<br>로그인이 안 되어 있으면 먼저 구글 계정으로 로그인해 주세요.</p>
+    </div>
+
+    <ol class="substeps">
+      <li><b>시트 이름을 정해 주세요.</b> 왼쪽 위 <b class="menu">제목 없는 스프레드시트</b>를 누르고 원하는 이름을 적습니다.
+        <small>예: <b>나의 서고 - 도서 DB</b> (아무 이름이나 괜찮습니다)</small></li>
+      <li><b>아래쪽 탭 이름은 그대로 두어도 됩니다.</b>
+        <small>「시트1」 같은 기본 탭을 그대로 쓰면, 연결 프로그램이 자동으로 알맞게 맞춰 줍니다.</small></li>
+    </ol>
+
+    <div class="tip"><span class="ic" aria-hidden="true">💡</span><span>시트는 내 구글 드라이브에 생깁니다. 나만 볼 수 있고, 다른 사람은 볼 수 없습니다.</span></div>
+  </section>
+
+  <!-- 2단계 -->
+  <section class="card" id="step2" aria-labelledby="step2Title">
+    <h2 id="step2Title"><span class="stepnum">2</span>시트에 연결 프로그램(Apps Script) 넣기</h2>
+    <p class="lead">만든 시트 안에, ISBN을 찾아 시트에 기록해 주는 작은 프로그램을 넣습니다.</p>
+
+    <ol class="substeps">
+      <li>시트 상단 메뉴에서 <b class="menu">확장 프로그램</b> → <b class="menu">Apps Script</b>를 차례로 누릅니다.
+        <small>새 탭에 코드 편집 화면이 열립니다.</small></li>
+      <li>편집기에 원래 적혀 있는 기존 코드(<code>function myFunction() { … }</code>)를 <b>모두 지웁니다.</b>
+        <small>PC: 편집기 안을 한 번 누르고 <b>Ctrl+A</b>(맥은 <b>⌘+A</b>) → <b>Delete / Backspace</b>. 휴대폰: 코드를 길게 눌러 전체 선택 → 삭제.</small></li>
+      <li>아래 <b class="menu">📋 연결 코드 한 번에 복사하기</b> 버튼을 누르고, 편집기의 빈 화면에 붙여넣습니다.
+        <small>PC: <b>Ctrl+V</b> / 휴대폰: 빈 화면을 길게 눌러 <b>붙여넣기</b>.</small></li>
+      <li><b>저장합니다.</b> <b>Ctrl+S</b>(맥은 <b>⌘+S</b>) 또는 위쪽의 💾 저장 아이콘을 누릅니다.
+        <small>화면에 저장됐다는 표시가 잠깐 나타납니다. 이제 다음 단계로!</small></li>
+    </ol>
+
+    <div class="codebox">
+      <button class="copybtn" id="copyGsBtn" type="button">📋 연결 코드 한 번에 복사하기</button>
+      <p class="codestatus" id="copyGsStatus" role="status" aria-live="polite"></p>
+      <details class="manual" id="manualDetails">
+        <summary>버튼으로 복사가 안 될 때 (눌러서 코드 직접 복사하기)</summary>
+        <p class="hint">아래 코드 칸을 길게 누르거나 한 번 눌러 전체 선택한 뒤, 복사(Ctrl+C)해 주세요.</p>
+        <textarea class="codearea" id="gsSource" readonly spellcheck="false" aria-label="Apps Script 연결 코드 전체">/**
+ * 나의 서고 — 바코드 스캐너 → 도서 DB 웹앱 (Google Apps Script)
+ * ─────────────────────────────────────────────────────────────
+ * 사용법 (처음 한 번만):
+ *   1. 구글 시트 「나의 서고 - 도서 DB」를 엽니다.
+ *   2. 메뉴: 확장 프로그램 → Apps Script
+ *   3. 편집기의 내용을 모두 지우고 이 코드를 그대로 붙여넣은 뒤 저장(💾)합니다.
+ *   4. 배포 → 새 배포 → 유형: 웹 앱
+ *        - 실행: 나
+ *        - 액세스: 모든 사용자
+ *      로 배포하고, 나온 …/exec 주소를 스캐너 페이지의 [설정]에 붙여넣습니다.
+ *
+ * 지원하는 요청 (GET 쿼리 또는 POST JSON, 모두 e.parameter / 본문에서 읽음):
+ *   - action=ping                         연결 확인
+ *   - action=list (기본값)                시트 전체를 {ok, books:[...]} 로 반환
+ *   - action=scan&amp;isbn=978…              ISBN 조회 → 시트에 없으면 새 행 추가, 있으면 그 행 반환
+ *   - action=batch  {items:[…]}           여러 ISBN 한 번에 처리
+ *   - action=sync   {books:[…]}           미니앱 「나의 서고」의 [시트로 보내기] 전체 동기화(있으면 갱신, 없으면 추가)
+ *   - action=mark   {isbns:[…] or ids:[…], value:'반영됨'}  반영 표시
+ */
+
+var SHEET_NAME = '도서DB';
+var SPREADSHEET_ID = ''; // 이 시트에 붙여 넣은(컨테이너 바인딩) 스크립트면 비워 두세요.
+
+var HEAD = ['id', 'title', 'author', 'publisher', 'genre', 'format', 'heightMm', 'thicknessMm',
+            'pages', 'status', 'rating', 'memo', 'isbn', 'coverUrl', 'scannedAt', 'synced'];
+
+var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36';
+var ALADIN_PRODUCT = 'https://www.aladin.co.kr/shop/wproduct.aspx?ISBN=';
+var ALADIN_SEARCH = 'https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=All&amp;SearchWord=';
+var GOOGLE_BOOKS = 'https://www.googleapis.com/books/v1/volumes?q=isbn:';
+var OPEN_LIBRARY = 'https://openlibrary.org/api/books?bibkeys=ISBN:';
+
+/* ─────────────────────────── 요청 진입점 ─────────────────────────── */
+
+function doGet(e) {
+  return handle_(e, 'GET');
+}
+
+function doPost(e) {
+  return handle_(e, 'POST');
+}
+
+function handle_(e, method) {
+  e = e || {};
+  var p = e.parameter || {};
+  var body = {};
+  if (method === 'POST' &amp;&amp; e.postData &amp;&amp; e.postData.contents) {
+    try { body = JSON.parse(e.postData.contents); } catch (err) { body = {}; }
+  }
+  var data = {};
+  for (var k in p) data[k] = p[k];
+  for (var k2 in body) data[k2] = body[k2];
+
+  var action = String(data.action || '').toLowerCase();
+  if (!action) action = (method === 'POST' &amp;&amp; data.books) ? 'sync' : 'list';
+
+  var out;
+  try {
+    if (action === 'ping') {
+      out = { ok: true, service: 'my-library-scanner', sheet: getSheet_().getName(), time: nowKst_() };
+    } else if (action === 'list') {
+      out = list_();
+    } else if (action === 'scan') {
+      out = withLock_(function () { return scanCore_(String(data.isbn || '')); });
+    } else if (action === 'batch') {
+      out = batch_(data.items || data.isbns || []);
+    } else if (action === 'sync') {
+      out = withLock_(function () { return sync_(data.books || []); });
+    } else if (action === 'mark') {
+      out = withLock_(function () { return mark_(data.isbns || [], data.ids || [], String(data.value || '반영됨')); });
+    } else {
+      out = { ok: false, error: '알 수 없는 action 입니다: ' + action };
+    }
+  } catch (err) {
+    out = { ok: false, error: String((err &amp;&amp; err.message) || err) };
+  }
+  return reply_(out, p.callback);
+}
+
+function reply_(obj, callback) {
+  var json = JSON.stringify(obj);
+  if (callback &amp;&amp; /^[A-Za-z_$][\w$]*$/.test(callback)) {
+    return ContentService.createTextOutput(callback + '(' + json + ')')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(json)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function withLock_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try { return fn(); } finally { try { lock.releaseLock(); } catch (e) {} }
+}
+
+/* ─────────────────────────── 시트 읽기/쓰기 ─────────────────────────── */
+
+function spreadsheet_() {
+  if (SPREADSHEET_ID) return SpreadsheetApp.openById(SPREADSHEET_ID);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('시트를 찾을 수 없습니다. 시트의 [확장 프로그램 → Apps Script]에서 만든 스크립트인지 확인해 주세요.');
+  return ss;
+}
+
+function getSheet_() {
+  var ss = spreadsheet_();
+  var sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    var all = ss.getSheets();
+    sh = (all &amp;&amp; all.length) ? all[0] : ss.insertSheet(SHEET_NAME);
+  }
+  var first = sh.getRange(1, 1, 1, HEAD.length).getValues()[0];
+  if (String(first[0] || '').trim() !== 'id') {
+    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
+  }
+  return sh;
+}
+
+function readRows_() {
+  var sh = getSheet_();
+  var last = sh.getLastRow();
+  if (last &lt; 2) return { sh: sh, rows: [], startRow: 2 };
+  var raw = sh.getRange(2, 1, last - 1, HEAD.length).getValues();
+  var rows = [];
+  for (var i = 0; i &lt; raw.length; i++) {
+    var o = {};
+    for (var j = 0; j &lt; HEAD.length; j++) o[HEAD[j]] = cellOut_(raw[i][j]);
+    if (String(o.isbn || '').replace(/\D/g, '').length || String(o.title || '').trim() || String(o.id || '').trim()) {
+      o._row = i + 2;
+      rows.push(o);
+    }
+  }
+  return { sh: sh, rows: rows, startRow: 2 };
+}
+
+function cellOut_(v) {
+  if (v === null || v === undefined) return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') {
+    try { return Utilities.formatDate(v, 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ssXXX"); } catch (e) { return v.toISOString(); }
+  }
+  return v;
+}
+
+function publicRow_(row) {
+  var o = {};
+  for (var i = 0; i &lt; HEAD.length; i++) {
+    var k = HEAD[i];
+    var v = row[k];
+    if (v === null || v === undefined) v = '';
+    o[k] = v;
+  }
+  return o;
+}
+
+function list_() {
+  var r = readRows_();
+  var books = [];
+  for (var i = 0; i &lt; r.rows.length; i++) books.push(publicRow_(r.rows[i]));
+  return { ok: true, action: 'list', count: books.length, books: books, time: nowKst_() };
+}
+
+/* ─────────────────────────── ISBN 스캔 ─────────────────────────── */
+
+function scanCore_(rawIsbn) {
+  var isbn = normalizeIsbn13_(rawIsbn);
+  if (!isbn) return { ok: false, action: 'scan', isbn: String(rawIsbn || ''), error: 'ISBN 13자리(또는 10자리)가 아닙니다. 숫자를 다시 확인해 주세요.' };
+
+  var r = readRows_();
+  for (var i = 0; i &lt; r.rows.length; i++) {
+    if (digits_(r.rows[i].isbn) === isbn) {
+      var ex = publicRow_(r.rows[i]);
+      return {
+        ok: true, action: 'scan', isbn: isbn, status: 'duplicate', found: !!String(ex.title || '').trim(),
+        book: ex, source: 'sheet', message: '이미 시트에 있는 책입니다.'
+      };
+    }
+  }
+
+  var meta = lookupBook_(isbn) || {};
+  var book = {
+    id: newId_(),
+    title: meta.title || '',
+    author: meta.author || '',
+    publisher: meta.publisher || '',
+    genre: meta.genre || '',
+    format: meta.format || 'paper',
+    heightMm: meta.heightMm || '',
+    thicknessMm: '',
+    pages: meta.pages || '',
+    status: 'todo',
+    rating: '',
+    memo: '',
+    isbn: isbn,
+    coverUrl: meta.cover || '',
+    scannedAt: nowKst_(),
+    synced: '대기'
+  };
+  r.sh.appendRow(HEAD.map(function (h) { return book[h]; }));
+  return {
+    ok: true, action: 'scan', isbn: isbn, status: 'added', found: !!book.title,
+    book: book, source: meta.source || 'none',
+    message: book.title ? '시트에 새 책으로 저장했습니다.' : '책 정보를 찾지 못해 ISBN만 시트에 기록했습니다.'
+  };
+}
+
+function batch_(items) {
+  var out = withLock_(function () {
+    var results = [];
+    for (var i = 0; i &lt; items.length; i++) {
+      var it = items[i];
+      var isbn = (it &amp;&amp; typeof it === 'object') ? (it.isbn || it.code || '') : it;
+      try { results.push(scanCore_(isbn)); }
+      catch (err) { results.push({ ok: false, isbn: String(isbn || ''), error: String((err &amp;&amp; err.message) || err) }); }
+    }
+    var added = 0, dup = 0;
+    for (var j = 0; j &lt; results.length; j++) {
+      if (results[j].status === 'added') added++;
+      if (results[j].status === 'duplicate') dup++;
+    }
+    return { ok: true, action: 'batch', count: results.length, added: added, duplicates: dup, results: results };
+  });
+  return out;
+}
+
+/* 미니앱 「나의 서고」 [시트로 보내기] / 전체 동기화: 있는 책은 갱신, 없는 책은 추가 */
+function sync_(books) {
+  if (!books || !books.length) return { ok: true, action: 'sync', count: 0, added: 0, updated: 0 };
+  var r = readRows_();
+  var byIsbn = {}, byId = {};
+  for (var i = 0; i &lt; r.rows.length; i++) {
+    var d = digits_(r.rows[i].isbn);
+    if (d) byIsbn[d] = r.rows[i];
+    var id = String(r.rows[i].id || '').trim();
+    if (id) byId[id] = r.rows[i];
+  }
+  var addedRows = [], added = 0, updated = 0, now = nowKst_();
+
+  for (var k = 0; k &lt; books.length; k++) {
+    var b = books[k] || {};
+    var isbn = normalizeIsbn13_(b.isbn || b.ISBN || b.ISBN13 || '') || digits_(b.isbn || '');
+    var id = String(b.id || '').trim();
+    var existing = (isbn &amp;&amp; byIsbn[isbn]) || (id &amp;&amp; byId[id]) || null;
+
+    var merged = {
+      id: existing ? existing.id : (id || newId_()),
+      title: pick_(b.title, existing &amp;&amp; existing.title, ''),
+      author: pick_(b.author, existing &amp;&amp; existing.author, ''),
+      publisher: pick_(b.publisher, existing &amp;&amp; existing.publisher, ''),
+      genre: pick_(b.genre, existing &amp;&amp; existing.genre, ''),
+      format: pick_(b.format, existing &amp;&amp; existing.format, 'paper'),
+      heightMm: pickFirst_(b, ['heightMm', 'height_mm', 'height'], existing &amp;&amp; existing.heightMm, ''),
+      thicknessMm: pickFirst_(b, ['thicknessMm', 'thickness_mm', 'thickness'], existing &amp;&amp; existing.thicknessMm, ''),
+      pages: pick_(b.pages, existing &amp;&amp; existing.pages, ''),
+      status: pick_(b.status, existing &amp;&amp; existing.status, 'todo'),
+      rating: pick_(b.rating, existing &amp;&amp; existing.rating, ''),
+      memo: pick_(b.memo, existing &amp;&amp; existing.memo, ''),
+      isbn: isbn || (existing &amp;&amp; existing.isbn) || '',
+      coverUrl: pick_(b.coverUrl || b.cover_url, existing &amp;&amp; existing.coverUrl, ''),
+      scannedAt: existing &amp;&amp; existing.scannedAt ? existing.scannedAt : now,
+      synced: '동기화'
+    };
+    merged.format = normFormat_(merged.format);
+    merged.status = normStatus_(merged.status);
+
+    if (existing) {
+      var rowValues = HEAD.map(function (h) { return merged[h] === undefined ? '' : merged[h]; });
+      r.sh.getRange(existing._row, 1, 1, HEAD.length).setValues([rowValues]);
+      existing._merged = merged;
+      updated++;
+    } else {
+      addedRows.push(HEAD.map(function (h) { return merged[h] === undefined ? '' : merged[h]; }));
+      if (isbn) byIsbn[isbn] = { isbn: isbn, id: merged.id };
+      added++;
+    }
+  }
+  if (addedRows.length) {
+    r.sh.getRange(r.sh.getLastRow() + 1, 1, addedRows.length, HEAD.length).setValues(addedRows);
+  }
+  return { ok: true, action: 'sync', count: books.length, added: added, updated: updated };
+}
+
+function mark_(isbns, ids, value) {
+  var r = readRows_();
+  var setI = {}, setD = {};
+  for (var i = 0; i &lt; isbns.length; i++) setI[digits_(isbns[i])] = true;
+  for (var j = 0; j &lt; ids.length; j++) setD[String(ids[j] || '').trim()] = true;
+  var n = 0, col = HEAD.indexOf('synced') + 1;
+  for (var k = 0; k &lt; r.rows.length; k++) {
+    var row = r.rows[k];
+    if (setI[digits_(row.isbn)] || setD[String(row.id || '').trim()]) {
+      r.sh.getRange(row._row, col).setValue(value);
+      n++;
+    }
+  }
+  return { ok: true, action: 'mark', updated: n, value: value };
+}
+
+/* ─────────────────────────── 도서 정보 조회 ─────────────────────────── */
+
+function lookupBook_(isbn13) {
+  var book = null;
+  try { book = aladinDetail_(isbn13); } catch (e) { book = null; }
+  if (book &amp;&amp; book.title) { book.source = 'aladin'; return book; }
+
+  try { book = googleBooks_(isbn13); } catch (e2) { book = null; }
+  if (book &amp;&amp; book.title) { book.source = 'googlebooks'; return book; }
+
+  try { book = aladinSearch_(isbn13); } catch (e3) { book = null; }
+  if (book &amp;&amp; book.title) { book.source = 'aladin'; return book; }
+
+  try { book = openLibrary_(isbn13); } catch (e4) { book = null; }
+  if (book &amp;&amp; book.title) { book.source = 'openlibrary'; return book; }
+
+  return null;
+}
+
+function fetch_(url) {
+  var res = UrlFetchApp.fetch(url, {
+    muteHttpExceptions: true,
+    followRedirects: true,
+    validateHttpsCertificates: true,
+    headers: {
+      'User-Agent': UA,
+      'Accept': 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'ko-KR,ko;q=0.9,en;q=0.6'
+    }
+  });
+  return { code: res.getResponseCode(), text: res.getContentText('UTF-8') };
+}
+
+function unescapeHtml_(s) {
+  return String(s || '')
+    .replace(/&amp;quot;/g, '"').replace(/&amp;#34;/g, '"')
+    .replace(/&amp;#39;/g, "'").replace(/&amp;apos;/g, "'")
+    .replace(/&amp;lt;/g, '&lt;').replace(/&amp;gt;/g, '&gt;')
+    .replace(/&amp;nbsp;/g, ' ')
+    .replace(/&amp;amp;/g, '&amp;');
+}
+
+function meta_(html, prop) {
+  var re = new RegExp('&lt;meta[^&gt;]+(?:property|name)=["\'](?:og:)?' + prop + '["\'][^&gt;]+content=["\']([^"\']*)["\']', 'i');
+  var m = html.match(re);
+  if (m) return unescapeHtml_(m[1]);
+  re = new RegExp('&lt;meta[^&gt;]+content=["\']([^"\']*)["\'][^&gt;]+(?:property|name)=["\'](?:og:)?' + prop + '["\']', 'i');
+  m = html.match(re);
+  return m ? unescapeHtml_(m[1]) : '';
+}
+
+function bookLd_(html) {
+  var re = /&lt;script[^&gt;]*application\/ld\+json[^&gt;]*&gt;([\s\S]*?)&lt;\/script&gt;/gi, m;
+  while ((m = re.exec(html))) {
+    var raw = String(m[1] || '').replace(/^\s+|\s+$/g, '');
+    var data = null;
+    try { data = JSON.parse(raw); } catch (e) { continue; }
+    var items = (data &amp;&amp; data['@graph']) ? data['@graph'] : (Array.isArray(data) ? data : [data]);
+    for (var i = 0; i &lt; items.length; i++) {
+      var it = items[i];
+      if (!it) continue;
+      var tp = it['@type'];
+      if (tp === 'Book' || (Array.isArray(tp) &amp;&amp; tp.indexOf('Book') &gt;= 0)) return it;
+    }
+  }
+  return {};
+}
+
+function personName_(node) {
+  if (!node) return '';
+  if (Array.isArray(node)) return node.length ? personName_(node[0]) : '';
+  if (typeof node === 'object') return String(node.name || '').trim();
+  return String(node).trim();
+}
+
+function mapGenre_(raw) {
+  var s = String(raw || '');
+  var rules = [
+    ['성경', '성경/주석'], ['기독교', '신학/목회'], ['종교', '신학/목회'], ['신학', '신학/목회'],
+    ['소설', '에세이/문학'], ['시/', '에세이/문학'], ['희곡', '에세이/문학'], ['에세이', '에세이/문학'], ['문학', '에세이/문학'],
+    ['인문', '인문/역사'], ['역사', '인문/역사'], ['철학', '인문/역사'], ['사회', '인문/역사'], ['과학', '인문/역사'], ['예술', '인문/역사'],
+    ['컴퓨터', '실용/IT'], ['경제', '실용/IT'], ['자기계발', '실용/IT'], ['요리', '실용/IT'], ['건강', '실용/IT'], ['여행', '실용/IT']
+  ];
+  for (var i = 0; i &lt; rules.length; i++) {
+    if (s.indexOf(rules[i][0]) &gt;= 0) return rules[i][1];
+  }
+  return '';
+}
+
+function parseAladin_(html, isbn13) {
+  var ld = bookLd_(html);
+  var title = String(ld.name || '').trim();
+  if (!title) {
+    var ogt = meta_(html, 'title');
+    title = String(ogt).split('|')[0].replace(/^\s+|\s+$/g, '');
+  }
+  if (!title) return null;
+
+  var barcode = meta_(html, 'barcode');
+  if (barcode &amp;&amp; digits_(barcode) &amp;&amp; digits_(barcode) !== isbn13) {
+    // 알라딘은 없는 ISBN에 비슷한 책을 돌려줄 때가 있습니다. 그건 버립니다.
+    return null;
+  }
+
+  var author = personName_(ld.author) || meta_(html, 'author');
+  author = author.replace(/\s+,/g, ',').replace(/^\s+|\s+$/g, '');
+
+  var publisher = personName_(ld.publisher);
+  if (!publisher) {
+    var pm = html.match(/"publisher"\s*:\s*\{[^}]*"name"\s*:\s*"([^"]+)"/);
+    publisher = pm ? unescapeHtml_(pm[1]) : '';
+  }
+
+  var genreRaw = String(ld.genre || '').trim();
+  if (!genreRaw) {
+    var gm = html.match(/"genre"\s*:\s*"([^"]*)"/);
+    genreRaw = gm ? unescapeHtml_(gm[1]) : '';
+  }
+
+  var pages = '';
+  var info = html.match(/conts_info_list1["']?[^&gt;]*&gt;([\s\S]*?)&lt;\/div&gt;/);
+  var scope = info ? info[1] : '';
+  var pg = scope.match(/&lt;li&gt;\s*(\d{1,5})\s*쪽/);
+  if (!pg) pg = html.match(/(\d{1,5})\s*쪽/);
+  if (pg) pages = Number(pg[1]);
+
+  var heightMm = '';
+  var mm = html.match(/(\d{2,3})\s*[*x×]\s*(\d{2,3})\s*mm/);
+  if (mm) heightMm = Number(mm[2]);
+
+  var cover = meta_(html, 'image');
+  if (cover) cover = cover.replace(/\/cover\d+\//, '/cover200/');
+
+  var fmt = 'paper';
+  if (/\[전자책\]/.test(title) || /EBook/i.test(String(ld.bookFormat || '')) || /"bookFormat"[^}]*EBook/i.test(html)) fmt = 'ebook';
+
+  return {
+    title: title,
+    author: author,
+    publisher: publisher,
+    genre: mapGenre_(genreRaw) || genreRaw.slice(0, 24),
+    pages: pages,
+    heightMm: heightMm,
+    cover: cover,
+    format: fmt
+  };
+}
+
+function aladinDetail_(isbn13) {
+  var r = fetch_(ALADIN_PRODUCT + isbn13);
+  if (r.code !== 200) return null;
+  return parseAladin_(r.text, isbn13);
+}
+
+function aladinSearch_(isbn13) {
+  var r = fetch_(ALADIN_SEARCH + isbn13);
+  if (r.code !== 200) return null;
+  var html = r.text || '';
+  var re = /wproduct\.aspx\?ItemId=(\d+)/g, m, ids = [];
+  while ((m = re.exec(html)) &amp;&amp; ids.length &lt; 6) {
+    if (ids.indexOf(m[1]) &lt; 0) ids.push(m[1]);
+  }
+  for (var i = 0; i &lt; ids.length &amp;&amp; i &lt; 3; i++) {
+    try {
+      var r2 = fetch_('https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=' + ids[i]);
+      if (r2.code !== 200) continue;
+      var book = parseAladin_(r2.text, isbn13);
+      if (book &amp;&amp; book.title) return book;
+    } catch (e) { /* 다음 후보 */ }
+  }
+  return null;
+}
+
+function googleBooks_(isbn13) {
+  var r = fetch_(GOOGLE_BOOKS + isbn13);
+  if (r.code !== 200) return null;
+  var data = null;
+  try { data = JSON.parse(r.text || '{}'); } catch (e) { return null; }
+  var items = (data &amp;&amp; data.items) || [];
+  for (var i = 0; i &lt; items.length; i++) {
+    var vi = (items[i] &amp;&amp; items[i].volumeInfo) || {};
+    var ids = vi.industryIdentifiers || [];
+    var match = false;
+    for (var j = 0; j &lt; ids.length; j++) {
+      if (digits_(ids[j].identifier) === isbn13) { match = true; break; }
+    }
+    if (!match &amp;&amp; ids.length) continue;
+    var title = String(vi.title || '').trim();
+    if (!title) continue;
+    var subtitle = String(vi.subtitle || '').trim();
+    if (subtitle) title = title + ': ' + subtitle;
+    var authors = (vi.authors || []).join(', ');
+    var genreRaw = (vi.categories || []).join(', ');
+    var cover = (vi.imageLinks &amp;&amp; (vi.imageLinks.thumbnail || vi.imageLinks.smallThumbnail)) || '';
+    cover = String(cover).replace(/^http:/i, 'https:').replace(/&amp;zoom=\d+/, '&amp;zoom=1');
+    return {
+      title: title,
+      author: authors,
+      publisher: String(vi.publisher || ''),
+      genre: mapGenre_(genreRaw) || genreRaw.slice(0, 24),
+      pages: vi.pageCount || '',
+      heightMm: vi.dimensions ? (parseInt(String(vi.dimensions.height || '').replace(/[^0-9]/g, ''), 10) || '') : '',
+      cover: cover,
+      format: /EBook/i.test(String(vi.saleInfo &amp;&amp; vi.saleInfo.listPrice &amp;&amp; '')) ? 'ebook' : 'paper'
+    };
+  }
+  return null;
+}
+
+function openLibrary_(isbn13) {
+  var r = fetch_(OPEN_LIBRARY + isbn13 + '&amp;format=json&amp;jscmd=data');
+  if (r.code !== 200) return null;
+  var data = null;
+  try { data = JSON.parse(r.text || '{}'); } catch (e) { return null; }
+  var rec = data &amp;&amp; data['ISBN:' + isbn13];
+  if (!rec) return null;
+  var authors = (rec.authors || []).map(function (a) { return a.name || ''; }).filter(Boolean).join(', ');
+  var publishers = (rec.publishers || []).map(function (p) { return p.name || ''; }).filter(Boolean).join(', ');
+  var subjects = (rec.subjects || []).slice(0, 3).map(function (s) { return s.name || ''; }).filter(Boolean).join(', ');
+  var covers = rec.cover || {};
+  return {
+    title: String(rec.title || '').trim(),
+    author: authors,
+    publisher: publishers,
+    genre: mapGenre_(subjects) || subjects.slice(0, 24),
+    pages: rec.number_of_pages || '',
+    heightMm: '',
+    cover: covers.medium || covers.small || '',
+    format: 'paper'
+  };
+}
+
+/* ─────────────────────────── 작은 도우미 ─────────────────────────── */
+
+function digits_(v) {
+  return String(v === null || v === undefined ? '' : v).replace(/[^0-9]/g, '');
+}
+
+function digitsX_(v) {
+  return String(v === null || v === undefined ? '' : v).replace(/[^0-9Xx]/g, '').toUpperCase();
+}
+
+function check13_(code) {
+  if (!/^\d{13}$/.test(code)) return false;
+  var total = 0;
+  for (var i = 0; i &lt; 12; i++) total += Number(code.charAt(i)) * (i % 2 === 0 ? 1 : 3);
+  return (10 - total % 10) % 10 === Number(code.charAt(12));
+}
+
+function normalizeIsbn13_(raw) {
+  var s = digitsX_(raw);
+  if (s.length === 10 &amp;&amp; /^\d{9}[\dX]$/.test(s)) {
+    var sum = 0;
+    for (var i = 0; i &lt; 10; i++) sum += (s.charAt(i) === 'X' ? 10 : Number(s.charAt(i))) * (10 - i);
+    if (sum % 11 !== 0) return '';
+    var core = '978' + s.slice(0, 9);
+    var t = 0;
+    for (var j = 0; j &lt; 12; j++) t += Number(core.charAt(j)) * (j % 2 === 0 ? 1 : 3);
+    return core + ((10 - t % 10) % 10);
+  }
+  var d = digits_(raw);
+  if (d.length === 12) d = '0' + d; // UPC-A
+  if (d.length === 13) {
+    if (check13_(d) &amp;&amp; (d.indexOf('978') === 0 || d.indexOf('979') === 0)) return d;
+    return '';
+  }
+  return '';
+}
+
+function normFormat_(v) {
+  var s = String(v === null || v === undefined ? '' : v).trim().toLowerCase();
+  if (s.indexOf('전자') &gt;= 0 || s === 'ebook' || s === 'e-book' || s === 'e') return 'ebook';
+  return 'paper';
+}
+
+function normStatus_(v) {
+  var s = String(v === null || v === undefined ? '' : v).trim().toLowerCase();
+  if (!s) return 'todo';
+  if (s.indexOf('완') === 0 || s === 'done' || s.indexOf('읽음') === 0 || s === 'read') return 'done';
+  if (s.indexOf('읽는') === 0 || s === 'reading' || s === 'ing' || s.indexOf('중') === 0) return 'reading';
+  return 'todo';
+}
+
+function pick_(v, fallback, def) {
+  if (v !== undefined &amp;&amp; v !== null &amp;&amp; String(v).trim() !== '') return v;
+  if (fallback !== undefined &amp;&amp; fallback !== null &amp;&amp; String(fallback).trim() !== '') return fallback;
+  return def;
+}
+
+function pickFirst_(obj, keys, fallback, def) {
+  for (var i = 0; i &lt; keys.length; i++) {
+    var v = obj[keys[i]];
+    if (v !== undefined &amp;&amp; v !== null &amp;&amp; String(v).trim() !== '') return v;
+  }
+  if (fallback !== undefined &amp;&amp; fallback !== null &amp;&amp; String(fallback).trim() !== '') return fallback;
+  return def;
+}
+
+function newId_() {
+  return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function nowKst_() {
+  return Utilities.formatDate(new Date(), 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ssXXX");
+}
+</textarea>
+        <div class="btnrow" style="margin-top:8px;">
+          <button class="btn soft" id="selectGsBtn" type="button">코드 전체 선택</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="warn"><span class="ic" aria-hidden="true">⚠️</span><span><span class="warn-title">기존 코드를 꼭 모두 지우고 붙여넣으세요.</span>기존 코드가 남아 있으면 오류가 날 수 있습니다. 붙여넣은 뒤에는 꼭 저장(Ctrl+S)까지 눌러 주세요.</span></div>
+  </section>
+
+  <!-- 3단계 -->
+  <section class="card" id="step3" aria-labelledby="step3Title">
+    <h2 id="step3Title"><span class="stepnum">3</span>웹 앱으로 배포하기 <small style="font-size:13px;font-weight:700;color:var(--ink-3)">(처음 한 번만)</small></h2>
+    <p class="lead">2단계에서 넣은 프로그램을 휴대폰에서 부를 수 있도록 주소를 만들어 줍니다.</p>
+
+    <ol class="substeps">
+      <li>Apps Script 편집기 <b>오른쪽 위</b>의 <b class="menu">배포</b> → <b class="menu">새 배포</b>를 누릅니다.</li>
+      <li>창 왼쪽의 <b class="menu">⚙️ 톱니바퀴(유형 선택)</b>를 누르고 <b>웹 앱</b>을 고릅니다.</li>
+      <li>두 칸을 아래처럼 맞춥니다.
+        <small><b>다음 사용자 권한으로 실행</b> → <b>나</b><br><b>액세스 권한이 있는 사용자</b> → <b class="dangerx">모든 사용자</b></small></li>
+      <li><b class="menu">배포</b> 버튼을 누릅니다.</li>
+      <li><b>권한 승인</b> 창이 나오면 <b class="menu">액세스 승인</b>을 누르고, 내 구글 계정을 고릅니다.
+        <small>그다음 화면에서 <b>경고가 나오면</b> 아래 순서대로 누르세요.</small></li>
+      <li>완료 화면에 나오는 <b>웹 앱 URL</b>(<code class="brk">https://script.google.com/macros/s/…/exec</code>)을 <b>복사</b>합니다.
+        <small>「웹 앱」 주소 칸 오른쪽의 <b>복사</b> 버튼을 누르면 됩니다. 이 주소가 다음 단계에서 필요합니다.</small></li>
+    </ol>
+
+    <div class="warn">
+      <span class="ic" aria-hidden="true">🔐</span>
+      <span><span class="warn-title">“Google에서 확인하지 않은 앱” 경고가 떴나요? 정상입니다.</span>
+      내가 방금 만든 내 시트 전용 프로그램이라 구글의 사전 검사를 거치지 않은 것입니다. 다음 순서대로 누르면 됩니다.<br>
+      <b>① 고급</b> → <b>② 제목 없는 프로젝트(안전하지 않음)(으)로 이동</b> → <b>③ 허용</b><br>
+      <small>프로젝트 이름이 다르게 보이면 그 이름 그대로의 “(안전하지 않음)으로 이동”을 누르면 됩니다.</small></span>
+    </div>
+
+    <div class="tip"><span class="ic" aria-hidden="true">✅</span><span><b>액세스 권한은 꼭 “모든 사용자”로!</b> 여기를 “나”로 두면 휴대폰의 스캐너·서고 화면에서 시트에 연결하지 못합니다.</span></div>
+  </section>
+
+  <!-- 4단계 -->
+  <section class="card" id="step4" aria-labelledby="step4Title">
+    <h2 id="step4Title"><span class="stepnum">4</span>내 전용 스캐너·서고 바로 연결하기</h2>
+    <p class="lead">3단계에서 복사한 <b>웹 앱 URL</b>을 아래에 붙여넣으면, 내 전용 바로가기 링크 두 개를 바로 만들어 드립니다.</p>
+
+    <label class="lbl" for="execUrl">웹 앱 URL 붙여넣기</label>
+    <input class="inp" id="execUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+    <p class="status" id="urlStatus" role="status" aria-live="polite"></p>
+
+    <div class="links" id="linksBox" hidden>
+      <div class="linkcard">
+        <div class="lt"><span aria-hidden="true">📷</span> 내 바코드 스캐너 열기</div>
+        <div class="lurl" id="scanUrlText"></div>
+        <div class="lb">
+          <a class="btn primary" id="scanOpen" href="#" target="_blank" rel="noopener">새 탭으로 열기</a>
+          <button class="btn" id="scanCopy" type="button">링크 복사</button>
+        </div>
+      </div>
+      <div class="linkcard">
+        <div class="lt"><span aria-hidden="true">📚</span> 내 「나의 서고」 열기</div>
+        <div class="lurl" id="libUrlText"></div>
+        <div class="lb">
+          <a class="btn primary" id="libOpen" href="#" target="_blank" rel="noopener">새 탭으로 열기</a>
+          <button class="btn" id="libCopy" type="button">링크 복사</button>
+        </div>
+      </div>
+      <p class="hint">☝️ 이 링크로 열면 주소가 자동으로 저장됩니다. <b>링크 복사</b>를 눌러 휴대폰으로 보내 두면 5단계가 쉬워요.</p>
+      <div class="tip"><span class="ic" aria-hidden="true">📲</span><span><b>휴대폰으로 링크 보내는 쉬운 방법:</b> <b>링크 복사</b> → 카카오톡의 <b>나와의 채팅</b>이나 메모 앱에 붙여넣기 → 휴대폰에서 그 링크를 누르면 끝!</span></div>
+    </div>
+  </section>
+
+  <!-- 5단계 -->
+  <section class="card" id="step5" aria-labelledby="step5Title">
+    <h2 id="step5Title"><span class="stepnum">5</span>휴대폰 홈 화면에 추가하기</h2>
+    <p class="lead">스캐너와 「나의 서고」를 앱처럼 홈 화면에 두고 한 번에 열 수 있습니다.</p>
+
+    <ol class="substeps">
+      <li>휴대폰 <b>크롬</b>에서 4단계의 <b>스캐너 링크</b>를 엽니다.</li>
+      <li>오른쪽 위 <b class="menu">⋮</b> → <b class="menu">홈 화면에 추가</b> (또는 <b class="menu">앱 설치</b>) → <b>추가</b>를 누릅니다.</li>
+      <li>같은 방법으로 4단계의 <b>「나의 서고」 링크</b>를 열고 <b class="menu">⋮</b> → <b class="menu">홈 화면에 추가</b>를 누릅니다.</li>
+      <li>이제 홈 화면에 생긴 <b>두 개의 아이콘</b>으로 바로 열 수 있습니다.</li>
+    </ol>
+
+    <div class="tip"><span class="ic" aria-hidden="true">🍎</span><span><b>아이폰이라면:</b> 사파리에서 링크를 연 뒤 아래쪽 <b>공유(⬆️)</b> → <b>홈 화면에 추가</b>를 누르세요.</span></div>
+  </section>
+
+  <!-- 사용 팁 -->
+  <section class="card" aria-labelledby="tipTitle">
+    <h2 id="tipTitle"><span class="stepnum" aria-hidden="true">✓</span>이제 이렇게 쓰세요</h2>
+    <ol class="tipflow">
+      <li><span class="num">1</span><span><b>스캐너</b>를 열고 책 뒤표지의 ISBN 바코드를 카메라에 비춥니다. 제목·저자·출판사가 시트에 차곡차곡 쌓입니다.</span></li>
+      <li><span class="num">2</span><span><b>「나의 서고」</b> 앱을 열고, 오른쪽 위 <b>⇄</b> 단추 → <b>시트에서 새 책 불러오기</b>를 누릅니다.</span></li>
+      <li><span class="num">3</span><span>찍은 책이 내 서고의 책장에 꽂힙니다! 책장·목록·표지 세 가지 보기와 검색, 메모, 별점도 써 보세요.</span></li>
+    </ol>
+    <p class="hint">글씨가 작게 느껴지면 「나의 서고」 화면 오른쪽 위 <b>가</b> 단추를 누르세요. 큰 글씨로 바뀝니다.</p>
+  </section>
+
+  <!-- 자주 막히는 곳 -->
+  <section class="card" aria-labelledby="faqTitle">
+    <h2 id="faqTitle">🧭 자주 막히는 곳</h2>
+
+    <details class="faq">
+      <summary>“연결하지 못했어요”라고 나와요</summary>
+      <div class="faqbody">
+        <p>① 3단계의 <b>액세스 권한이 있는 사용자</b>가 <b>모든 사용자</b>인지 확인하고, 아니라면 <b>배포 → 배포 관리</b>에서 수정해 다시 배포하세요.</p>
+        <p>② 붙여넣은 주소가 <code class="brk">https://script.google.com/macros/s/…/exec</code>로 끝나는지 확인하세요.</p>
+      </div>
+    </details>
+    <details class="faq">
+      <summary>“Google에서 확인하지 않은 앱” 경고가 무서워요</summary>
+      <div class="faqbody">
+        <p>내가 방금 내 시트에 넣은 프로그램이라 정상적인 경고입니다. <b>고급 → 제목 없는 프로젝트(안전하지 않음)(으)로 이동 → 허용</b> 순서대로 누르면 됩니다.</p>
+      </div>
+    </details>
+    <details class="faq">
+      <summary>웹 앱 URL을 잊어버렸어요</summary>
+      <div class="faqbody">
+        <p>시트에서 <b>확장 프로그램 → Apps Script → 배포 → 배포 관리</b>를 누르면 웹 앱 URL을 다시 볼 수 있습니다. 그 주소를 4단계에 다시 붙여넣으세요.</p>
+      </div>
+    </details>
+    <details class="faq">
+      <summary>다른 기기(PC·태블릿)에서도 쓸 수 있나요?</summary>
+      <div class="faqbody">
+        <p>네. 같은 링크를 열고 <b>시트 주소</b>만 넣어 주면 됩니다. 다만 책 표지·책등 사진은 그 기기에만 저장됩니다.</p>
+      </div>
+    </details>
+    <details class="faq">
+      <summary>내 책 목록이 다른 사람에게 보이나요?</summary>
+      <div class="faqbody">
+        <p>아니요. 내 구글 시트와 내 브라우저에만 저장됩니다. 이 가이드 페이지에는 누구의 책 목록도 들어 있지 않습니다.</p>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <div class="footlinks">
+      <a class="btn soft" href="./index.html">📚 「나의 서고」 열기</a>
+      <a class="btn soft" href="https://thyrod83.github.io/ezer-dashboard/my-library-scanner/" target="_blank" rel="noopener">📷 바코드 스캐너 열기</a>
+    </div>
+    「나의 서고」 초보자 설치 가이드 · 처음 한 번만 설정하면 계속 쓸 수 있습니다.
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#241b12;color:#fdf4e6;font-size:14.5px;font-weight:700;padding:11px 18px;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.2s;max-width:88vw;text-align:center;z-index:99;"></div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+  var SCANNER_BASE = 'https://thyrod83.github.io/ezer-dashboard/my-library-scanner/';
+  var LIBRARY_BASE = 'https://thyrod83.github.io/ezer-dashboard/my-library-app/';
+
+  function toast(msg){
+    var t = $('#toast');
+    if(!t) return;
+    t.textContent = msg;
+    t.style.opacity = '1';
+    t.style.transform = 'translate(-50%,0)';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.style.opacity = '0'; t.style.transform = 'translate(-50%, 8px)'; }, 2200);
+  }
+
+  /* 구형 브라우저까지 되는 복사 기능 */
+  function legacyCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.left = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    var ok = false;
+    try{
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      ok = document.execCommand('copy');
+    }catch(e){ ok = false; }
+    try{ document.body.removeChild(ta); }catch(e){}
+    return ok;
+  }
+  function copyText(text, cb){
+    if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ cb(true); }, function(){
+        cb(legacyCopy(text));
+      });
+    } else {
+      cb(legacyCopy(text));
+    }
+  }
+
+  /* ── 2단계: Apps Script 코드 복사 ── */
+  var copyBtn = $('#copyGsBtn');
+  var copyStatus = $('#copyGsStatus');
+  var gsSource = $('#gsSource');
+  var copyDoneTimer = null;
+  copyBtn.addEventListener('click', function(){
+    var code = gsSource.value;
+    copyText(code, function(ok){
+      if(ok){
+        copyBtn.classList.add('done');
+        copyBtn.textContent = '✅ 복사됐습니다!';
+        copyStatus.textContent = '복사됐습니다! Apps Script 편집기의 빈 화면에 붙여넣으세요.';
+        copyStatus.style.color = '';
+        clearTimeout(copyDoneTimer);
+        copyDoneTimer = setTimeout(function(){
+          copyBtn.classList.remove('done');
+          copyBtn.textContent = '📋 연결 코드 한 번에 복사하기';
+        }, 2600);
+      } else {
+        var md = $('#manualDetails');
+        if(md) md.open = true;
+        try{ gsSource.focus(); gsSource.select(); gsSource.setSelectionRange(0, gsSource.value.length); }catch(e){}
+        copyStatus.textContent = '자동 복사가 안 됐어요. 열린 코드 칸을 길게 눌러 전체 선택한 뒤 복사해 주세요.';
+        copyStatus.style.color = '#a3271c';
+      }
+    });
+  });
+  $('#selectGsBtn').addEventListener('click', function(){
+    try{ gsSource.focus(); gsSource.select(); gsSource.setSelectionRange(0, gsSource.value.length); }catch(e){}
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    if(ok) toast('코드를 복사했습니다');
+    else toast('전체 선택했습니다. 복사(Ctrl+C)를 눌러 주세요');
+  });
+
+  /* ── 4단계: 원클릭 바로가기 링크 생성기 ── */
+  var input = $('#execUrl');
+  var urlStatus = $('#urlStatus');
+  var linksBox = $('#linksBox');
+  var scanUrl = '', libUrl = '';
+
+  function normalizeExec(v){
+    v = String(v || '').trim();
+    if(/^script\.google\.com\//i.test(v)) v = 'https://' + v;
+    if(/^http:\/\//i.test(v)) v = 'https://' + v.slice(7);
+    return v;
+  }
+  function validExec(v){
+    return /^https:\/\/script\.google\.com\/.+\/exec(\?.*)?$/i.test(v);
+  }
+  function build(){
+    var v = normalizeExec(input.value);
+    if(!v){
+      urlStatus.textContent = '';
+      urlStatus.className = 'status';
+      linksBox.hidden = true;
+      scanUrl = libUrl = '';
+      return;
+    }
+    if(!validExec(v)){
+      urlStatus.textContent = '주소가 올바르지 않아요. https://script.google.com/…/exec 형태인지 확인해 주세요.';
+      urlStatus.className = 'status err';
+      linksBox.hidden = true;
+      scanUrl = libUrl = '';
+      return;
+    }
+    var enc = encodeURIComponent(v);
+    scanUrl = SCANNER_BASE + '#url=' + enc;
+    libUrl = LIBRARY_BASE + '#url=' + enc;
+    $('#scanUrlText').textContent = scanUrl;
+    $('#libUrlText').textContent = libUrl;
+    $('#scanOpen').href = scanUrl;
+    $('#libOpen').href = libUrl;
+    linksBox.hidden = false;
+    urlStatus.textContent = '내 전용 링크 두 개를 만들었어요! 아래에서 열거나 복사하세요.';
+    urlStatus.className = 'status ok';
+  }
+  input.addEventListener('input', build);
+  input.addEventListener('change', build);
+  input.addEventListener('keydown', function(ev){
+    if(ev.key === 'Enter'){ ev.preventDefault(); build(); }
+  });
+
+  function flashBtn(btn, text){
+    var prev = btn.textContent;
+    btn.textContent = text;
+    btn.classList.add('copiedflash');
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){ btn.textContent = prev; btn.classList.remove('copiedflash'); }, 1800);
+  }
+  $('#scanCopy').addEventListener('click', function(){
+    if(!scanUrl) return;
+    copyText(scanUrl, function(ok){
+      if(ok){ flashBtn($('#scanCopy'), '✅ 복사됨!'); toast('스캐너 링크를 복사했어요'); }
+      else { toast('복사가 안 됐어요. 링크를 길게 눌러 복사해 주세요'); }
+    });
+  });
+  $('#libCopy').addEventListener('click', function(){
+    if(!libUrl) return;
+    copyText(libUrl, function(ok){
+      if(ok){ flashBtn($('#libCopy'), '✅ 복사됨!'); toast('서고 링크를 복사했어요'); }
+      else { toast('복사가 안 됐어요. 링크를 길게 눌러 복사해 주세요'); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
