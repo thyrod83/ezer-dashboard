@@ -793,6 +793,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
   var scanning = false;   // 카메라가 켜져 있고 스캔 루프가 돌아야 하는 상태
   var loopTimer = null;
   var busy = false;
+  var busyAt = 0;
   var iterCount = 0;
   var frameCanvas = null;
   var torchOn = false;
@@ -1302,8 +1303,10 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
     loopTimer = null;
     if (!scanning || !stream) return;
     var v = $('video');
+    if (busy && Date.now() - busyAt > 4000) busy = false; // 혹시 응답이 멈춰도 스캔이 멈추지 않도록
     if (document.visibilityState === 'visible' && !busy && v.readyState >= 2){
       busy = true;
+      busyAt = Date.now();
       iterCount++;
       var chain = Promise.resolve(null);
       if (detector){
